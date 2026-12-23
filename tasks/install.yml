@@ -23,6 +23,13 @@
     label: "{{ item.address | default('?') }}"
   when: interfaces_alias_ips | length > 0
 
+- name: "Check if the network tool is installed"
+  ansible.builtin.stat:
+    path: "{{ '/usr/sbin/ifup' if ansible_facts.os_family == 'Debian' else '/usr/bin/nmcli' }}"
+    get_checksum: false
+  register: __alias_tool
+  when: interfaces_alias_ips | length > 0
+
 - name: "DEBIAN | Install requirement"
   ansible.builtin.package:
     name: "{{ network_packages }}"
@@ -34,6 +41,7 @@
   when:
     - network_packages | default([]) | length > 0
     - interfaces_alias_ips | length > 0
+    - not __alias_tool.stat.exists
 
 - name: "Configure aliases (ifupdown backend)"
   ansible.builtin.include_tasks: install_ifupdown.yml

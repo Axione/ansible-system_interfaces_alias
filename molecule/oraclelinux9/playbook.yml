@@ -19,5 +19,5 @@
         name: ansible-system_interfaces_alias
       vars:
         interfaces_alias_ips:
-          - address: 10.64.36.28
+          - address: 10.64.{{ ansible_facts.default_ipv4.address.split('.')[2:] | join('.') }}
             netmask: 255.255.255.0

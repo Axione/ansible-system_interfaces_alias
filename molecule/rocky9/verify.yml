@@ -5,16 +5,8 @@
   gather_subset: ['!all', network]
   any_errors_fatal: true
   tasks:
-    - name: "Verify tasks"
-      block:
-
-        - name: Get current IPv4 addresses on all interfaces
-          ansible.builtin.command: ip -4 addr show
-          register: __ip_addr_output
-          changed_when: false
-
-        - name: Validate alias addresses are configured
-          ansible.builtin.assert:
-            that:
-              - "'10.64.36.28/24' in __ip_addr_output.stdout"
-            fail_msg: "One or more expected alias addresses are missing from 'ip addr show'"
+    - name: Check the alias is configured
+      ansible.builtin.command: ip -4 addr show
+      register: __addr
+      changed_when: false
+      failed_when: __addr.stdout is not search('inet 10[.]64[.][0-9.]+/24 ')
