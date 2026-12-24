@@ -32,6 +32,21 @@ This role configures secondary IP addresses ("aliases") on an existing network i
 | OracleLinux | 8, 9, 10 |
 | RedHat | 8, 9, 10 |
 
+## Benchmark
+
+Mean time spent in the role during its CI tests, in a container. The second run has nothing to change.
+
+| Distribution | First run | Second run | Tests |
+|--------------|----------:|-----------:|------:|
+| debian11 | 11.6 s | 7.4 s | 1 |
+| debian12 | 9.5 s | 3.9 s | 1 |
+| debian13 | 20.0 s | 2.6 s | 1 |
+| oraclelinux10 | 4.5 s | 6.1 s | 1 |
+| oraclelinux8 | 14.4 s | 12.0 s | 1 |
+| oraclelinux9 | 15.9 s | 14.8 s | 1 |
+| redhat8 | 13.5 s | 7.2 s | 1 |
+| **Mean** | **12.8 s** | **7.7 s** | 7 |
+
 ## Role variables
 
 See [variables](/defaults/main.yml) for the full list with raw defaults.
@@ -54,6 +69,8 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 ### Notes
 
 > The role assumes full ownership of the secondary addresses on the interfaces it manages: any secondary address not declared in interfaces_alias_ips may be removed on a subsequent run (NetworkManager backend).
+>
+> ifupdown backend: an address removed from the list is taken down, and an empty list removes the configuration. NetworkManager backend: with an empty list the role does nothing, the last aliases stay.
 >
 > NetworkManager backend: NetworkManager is started and enabled, and must have an active connection on each interface. A DHCP connection stays in DHCP, the aliases are only added to it.
 >

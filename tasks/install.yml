@@ -43,6 +43,34 @@
     - interfaces_alias_ips | length > 0
     - not __alias_tool.stat.exists
 
+# The addresses which are not declared any more would stay until the next reboot
+- name: "DEBIAN | Take down the removed addresses"
+  ansible.builtin.shell: |
+    set -o pipefail
+    [ -f "$FILE" ] && command -v ifdown > /dev/null || exit 0
+    awk '$1 == "iface" { name = $2 } $1 == "address" { print name "=" $2 }' "$FILE" | while read -r alias; do
+      case " $WANTED " in
+        *" $alias "*) ;;
+        *) ifdown "${alias%=*}" && echo "down $alias" ;;
+      esac
+    done
+  args:
+    executable: /bin/bash
+  environment:
+    FILE: /etc/network/interfaces.d/interfaces_alias
+    WANTED: "{% for ip in interfaces_alias_ips %}{{ ip.interface | default((ansible_facts.default_ipv4 | default({})).interface) }}:{{ loop.index }}={{ ip.address }} {% endfor %}"
+  register: __removed_addresses
+  changed_when: "'down' in __removed_addresses.stdout"
+  when: ansible_facts.os_family == 'Debian'
+
+- name: "DEBIAN | Remove the configuration of the aliases"
+  ansible.builtin.file:
+    path: /etc/network/interfaces.d/interfaces_alias
+    state: absent
+  when:
+    - ansible_facts.os_family == 'Debian'
+    - interfaces_alias_ips | length == 0
+
 - name: "Configure aliases (ifupdown backend)"
   ansible.builtin.include_tasks: install_ifupdown.yml
   when:
